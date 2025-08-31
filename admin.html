@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editor – Libertador Contenidos</title>
+  <link rel="icon" href="assets/logo.jpg" />
+  <style>
+    :root{ --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --ring:#334155; --accent:#22d3ee; --r:18px}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .container{max-width:1100px;margin:0 auto;padding:16px}
+    header{position:sticky;top:0;background:rgba(15,23,42,.8);backdrop-filter:blur(8px);border-bottom:1px solid var(--ring);z-index:10}
+    .row{display:flex;gap:12px;align-items:center}.grow{flex:1 1 auto}
+    .logo{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0b1220;border:1px solid var(--ring)}
+    h1{font-size:clamp(18px,4vw,24px);margin:0}.muted{color:var(--muted)}
+    input,select,textarea{background:#0b1220;color:var(--text);border:1px solid var(--ring);border-radius:12px;padding:10px 12px;width:100%}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .card{background:var(--card);border:1px solid var(--ring);border-radius:var(--r);padding:14px}
+    .btn{cursor:pointer;border:1px solid var(--ring);background:#0b1220;color:var(--text);border-radius:12px;padding:10px 12px;font-weight:600;text-align:center}
+    .btn.primary{background:#22d3ee;color:#0b1220;border-color:#22d3ee}
+    .btn.danger{border-color:#ef4444;color:#ef4444}
+    .list{display:grid;gap:12px}
+    .item{border:1px dashed var(--ring);border-radius:12px;padding:12px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .pin{max-width:420px;margin:20vh auto;background:var(--card);border:1px solid var(--ring);border-radius:18px;padding:18px}
+  </style>
+</head>
+<body>
+  <div id="gate" class="pin">
+    <h2 style="margin:0 0 8px 0">Ingresar PIN</h2>
+    <p class="muted" style="margin:0 0 12px 0">Editor privado. Ingresá el PIN para continuar.</p>
+    <input id="pin" placeholder="PIN (4–6 dígitos)" inputmode="numeric" maxlength="6">
+    <div class="row" style="margin-top:10px;justify-content:flex-end">
+      <button id="enter" class="btn primary">Entrar</button>
+    </div>
+    <p id="pin-msg" class="muted" style="font-size:12px;margin-top:8px"></p>
+  </div>
+
+  <div id="app" style="display:none">
+    <header>
+      <div class="container row">
+        <img src="assets/logo.jpg" class="logo" id="logo" alt="Logo">
+        <div class="grow">
+          <h1>Editor del Catálogo</h1>
+          <div class="muted" style="font-size:13px">Los cambios se guardan y se ven al instante en la página pública.</div>
+        </div>
+        <a class="btn" href="index.html" target="_blank" rel="noopener">Ver página</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="grid">
+        <div class="card">
+          <h3 style="margin:0 0 10px 0">Datos del emprendimiento</h3>
+          <label>Nombre<input id="biz-name"></label>
+          <div class="row" style="gap:12px;margin-top:10px">
+            <label class="grow">WhatsApp (formato internacional)<input id="biz-wa" placeholder="+549381XXXXXXX"></label>
+            <label style="width:160px">Moneda
+              <select id="biz-currency"><option>ARS</option><option>USD</option><option>BRL</option><option>EUR</option></select>
+            </label>
+          </div>
+          <div class="row" style="gap:12px; margin-top:10px">
+            <label class="grow">Logo (URL) – opcional<input id="biz-logo" placeholder="https://…/logo.png"></label>
+            <label style="width:220px">o subí archivo<input id="biz-logo-file" type="file" accept="image/*"></label>
+          </div>
+          <div class="row" style="margin-top:10px;gap:10px">
+            <button id="save-config" class="btn primary">Guardar datos</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px 0">Nuevo producto</h3>
+          <label>Nombre<input id="p-name"></label>
+          <label>Categoría<input id="p-category" placeholder="Streaming, Música, etc."></label>
+          <label>Imagen (URL)<input id="p-image" placeholder="https://…svg / .png"></label>
+          <label>o subí archivo<input id="p-image-file" type="file" accept="image/*"></label>
+          <label>Descripción<textarea id="p-desc" rows="2" placeholder="Opcional"></textarea></label>
+          <div class="row" style="gap:10px">
+            <label class="grow">Variante (ej. 1 Perfil)<input id="p-var-name"></label>
+            <label style="width:170px">Precio<input id="p-var-price" type="number" min="0" step="1"></label>
+          </div>
+          <div class="row" style="gap:10px; margin-top:8px">
+            <button id="add-variant" class="btn">Agregar variante</button>
+            <button id="add-product" class="btn primary">Agregar producto</button>
+          </div>
+          <div id="tmp-variants" class="list" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <div class="row" style="justify-content:space-between">
+          <h3 style="margin:0">Catálogo</h3>
+          <div class="muted">Tip: hacé clic en precio o nombre de variante para editarlo</div>
+        </div>
+        <div id="list" class="list" style="margin-top:10px"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_READ = (t)=> fetch(`/api/read?type=${t}`, {cache:'no-store'}).then(r=>r.json());
+    const API_SAVE = (t,data,pin)=> fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Pin':pin},body:JSON.stringify({type:t,data})}).then(r=>r.json());
+
+    const el = s=>document.querySelector(s); const els=s=>Array.from(document.querySelectorAll(s));
+    const fmt = (n,c) => new Intl.NumberFormat("es-AR",{style:"currency",currency:c}).format(n);
+
+    let STATE = {cfg:null, cat:null, pin:''};
+
+    el('#enter').addEventListener('click', async ()=>{
+      STATE.pin = el('#pin').value.trim();
+      if(!STATE.pin){ el('#pin-msg').textContent = 'Ingresá un PIN'; return; }
+      try{
+        const [cfg, cat] = await Promise.all([API_READ('config'), API_READ('catalog')]);
+        STATE.cfg = cfg || {}; STATE.cat = cat || [];
+        el('#gate').style.display = 'none'; el('#app').style.display = 'block';
+        boot();
+      }catch(e){
+        el('#pin-msg').innerHTML = 'No se pudo cargar.<br>Solución: re-subí el ZIP v2 (con <b>package.json</b>) y en Netlify abrí <code>/.netlify/functions/read</code> para comprobar que anda.';
+      }
+    });
+
+    function boot(){
+      el('#biz-name').value = STATE.cfg.name || '';
+      el('#biz-wa').value = STATE.cfg.whatsapp || '';
+      el('#biz-currency').value = STATE.cfg.currency || 'ARS';
+      if(STATE.cfg.logo && !STATE.cfg.logo.startsWith('assets/') && !STATE.cfg.logo.startsWith('data:')) el('#biz-logo').value = STATE.cfg.logo;
+
+      const fileToDataURL = (file)=> new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+
+      el('#biz-logo-file').addEventListener('change', async (e)=>{
+        const f = e.target.files?.[0]; if(!f) return;
+        const dataURL = await fileToDataURL(f);
+        STATE.cfg.logo = dataURL; el('#biz-logo').value='';
+      });
+
+      el('#save-config').addEventListener('click', async ()=>{
+        STATE.cfg.name = el('#biz-name').value.trim() || 'Libertador Contenidos';
+        STATE.cfg.whatsapp = el('#biz-wa').value.trim();
+        STATE.cfg.currency = el('#biz-currency').value;
+        const logoUrl = el('#biz-logo').value.trim();
+        if(logoUrl) STATE.cfg.logo = logoUrl;
+        await API_SAVE('config', STATE.cfg, STATE.pin);
+        alert('Datos guardados. Mirá la página pública.');
+      });
+
+      renderList();
+
+      let tempVars = [];
+      const updateTmp = ()=>{
+        el("#tmp-variants").innerHTML = tempVars.map((v,i)=>`
+          <div class="item row" style="justify-content:space-between">
+            <div>${v.name} — ${v.price}</div>
+            <button data-i="${i}" class="btn danger">Quitar</button>
+          </div>
+        `).join("");
+        els("#tmp-variants .btn.danger").forEach(b=> b.addEventListener("click", ()=>{ tempVars.splice(parseInt(b.dataset.i,10),1); updateTmp(); }));
+      };
+      el("#add-variant").addEventListener("click", ()=>{
+        const n = el("#p-var-name").value.trim();
+        const p = parseFloat(el("#p-var-price").value||"0");
+        if(!n || isNaN(p)) return;
+        tempVars.push({name:n, price:Math.max(0, Math.round(p))}); el("#p-var-name").value=""; el("#p-var-price").value=""; updateTmp();
+      });
+
+      el("#p-image-file").addEventListener("change", async (e)=>{
+        const f = e.target.files?.[0]; if(!f) return;
+        const dataURL = await fileToDataURL(f);
+        el("#p-image").value = dataURL;
+      });
+
+      el("#add-product").addEventListener("click", async ()=>{
+        const name = el("#p-name").value.trim(); const category = el("#p-category").value.trim();
+        const image = el("#p-image").value.trim(); const description = el("#p-desc").value.trim();
+        if(!name || !category || !image || tempVars.length===0){ alert('Completá nombre, categoría, imagen y al menos una variante.'); return; }
+        const id = name.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,24);
+        STATE.cat.push({id, name, category, image, description, variants: tempVars.slice()});
+        tempVars = []; updateTmp();
+        el("#p-name").value = el("#p-category").value = el("#p-image").value = el("#p-desc").value = "";
+        await API_SAVE('catalog', STATE.cat, STATE.pin);
+        renderList();
+        alert('Producto agregado y publicado.');
+      });
+    }
+
+    function renderList(){
+      const L = el("#list");
+      L.innerHTML = "";
+      STATE.cat.forEach((p, idx) => {
+        const item = document.createElement("div");
+        item.className = "item";
+        item.innerHTML = `
+          <div class="row" style="justify-content:space-between">
+            <div class="row" style="gap:10px">
+              <img src="${p.image}" style="width:36px;height:36px;object-fit:contain;background:#0b1220;border:1px solid var(--ring);border-radius:10px">
+              <div>
+                <div contenteditable="true" data-k="name" style="font-weight:700">${p.name}</div>
+                <div class="muted" style="font-size:12px" contenteditable="true" data-k="category">${p.category}</div>
+              </div>
+            </div>
+            <div class="row" style="gap:8px">
+              <button class="btn danger" data-act="delete">Eliminar</button>
+            </div>
+          </div>
+          <div class="muted" contenteditable="true" data-k="description" style="margin:8px 0">${p.description||""}</div>
+          <label>Imagen (URL) o subí un archivo<input data-k="image" value="${p.image}"></label>
+          <input type="file" accept="image/*" data-k="image-file">
+          <div class="list" style="margin-top:8px">
+            ${(p.variants||[]).map((v,i)=>`
+              <div class="row" style="gap:8px">
+                <input data-k="vname" data-i="${i}" value="${v.name}">
+                <input data-k="vprice" data-i="${i}" type="number" min="0" step="1" value="${v.price}" style="width:140px">
+                <button class="btn danger" data-k="vdel" data-i="${i}">Quitar</button>
+              </div>
+            `).join("")}
+            <div class="row" style="gap:8px">
+              <input placeholder="Nueva variante (nombre)" data-k="newvname">
+              <input placeholder="Precio" type="number" min="0" step="1" data-k="newvprice" style="width:140px">
+              <button class="btn" data-k="vadd">Agregar variante</button>
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">
+            <button class="btn primary" data-act="save">Guardar cambios</button>
+          </div>
+        `;
+        // Bind per item
+        item.querySelector("[data-act='delete']").addEventListener("click", async ()=>{ STATE.cat.splice(idx,1); await API_SAVE('catalog', STATE.cat, STATE.pin); renderList(); });
+        item.querySelectorAll("[contenteditable][data-k]").forEach(n=> n.addEventListener("input", ()=>{ p[n.dataset.k] = n.textContent.trim(); }));
+        item.querySelector("input[data-k='image']").addEventListener("input", e=>{ p.image = e.target.value.trim(); });
+        item.querySelectorAll("input[data-k='vname']").forEach(n=> n.addEventListener("input", e=>{ p.variants[parseInt(e.dataset.i,10)].name = e.target.value; }));
+        item.querySelectorAll("input[data-k='vprice']").forEach(n=> n.addEventListener("input", e=>{ p.variants[parseInt(e.dataset.i,10)].price = Math.max(0, Math.round(parseFloat(e.target.value||'0'))); }));
+        item.querySelectorAll("button[data-k='vdel']").forEach(n=> n.addEventListener("click", async e=>{ p.variants.splice(parseInt(e.dataset.i,10),1); await API_SAVE('catalog', STATE.cat, STATE.pin); renderList(); }));
+        item.querySelector("input[data-k='image-file']").addEventListener("change", async (e)=>{
+          const f = e.target.files?.[0]; if(!f) return;
+          const r = new FileReader(); r.onload = ()=>{ p.image = r.result; item.querySelector("input[data-k='image']").value = p.image; };
+          r.readAsDataURL(f);
+        });
+        item.querySelector("[data-act='save']").addEventListener("click", async ()=>{
+          await API_SAVE('catalog', STATE.cat, STATE.pin);
+          alert('Cambios guardados.');
+        });
+        L.appendChild(item);
+      });
+    }
+  </script>
+</body>
+</html>

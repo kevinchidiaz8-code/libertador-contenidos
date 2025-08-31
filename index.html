@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Libertador Contenidos – Catálogo</title>
+  <meta name="description" content="Catálogo de plataformas y servicios. Compra por WhatsApp." />
+  <link rel="icon" href="assets/logo.jpg" />
+  <style>
+    :root{ --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --ring:#334155; --accent:#22d3ee; --r:18px}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .container{max-width:1100px;margin:0 auto;padding:16px}
+    header{position:sticky;top:0;background:rgba(15,23,42,.8);backdrop-filter:blur(8px);border-bottom:1px solid var(--ring);z-index:10}
+    .row{display:flex;gap:12px;align-items:center}.grow{flex:1 1 auto}
+    .logo{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0b1220;border:1px solid var(--ring)}
+    h1{font-size:clamp(18px,4vw,24px);margin:0}.muted{color:var(--muted)}
+    input,select{background:#0b1220;color:var(--text);border:1px solid var(--ring);border-radius:12px;padding:10px 12px;width:100%}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--ring);border-radius:var(--r);overflow:hidden}
+    .media{display:flex;height:140px;align-items:center;justify-content:center;background:#0b1220}
+    .media img{max-height:70px;object-fit:contain;filter:saturate(1.2)}
+    .pad{padding:14px}.title{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .tag{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--ring);background:#0b1220;color:#a5f3fc}
+    .btn{cursor:pointer;border:1px solid var(--ring);background:#25D366;color:#0b1220;border-radius:12px;padding:10px 12px;font-weight:700;text-align:center}
+    .toolbar{display:grid;grid-template-columns:1fr 220px;gap:10px}
+    @media (max-width:760px){.toolbar{grid-template-columns:1fr}}
+    footer{color:var(--muted);text-align:center;padding:40px 10px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container row">
+      <img src="assets/logo.jpg" class="logo" id="logo" alt="Logo">
+      <div class="grow">
+        <h1 id="biz-name">Libertador Contenidos</h1>
+        <div class="muted" style="font-size:13px">Catálogo de plataformas y servicios · Compra por WhatsApp</div>
+      </div>
+      <a id="wa-top" class="btn" href="#" target="_blank" rel="noopener">Comprar</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section style="margin:18px 0 12px 0">
+      <div class="toolbar">
+        <input id="search" placeholder="Buscar plataforma o servicio…">
+        <select id="category"></select>
+      </div>
+    </section>
+
+    <section id="grid" class="grid"></section>
+    <p id="load-msg" class="muted" style="padding:8px 0"></p>
+  </main>
+
+  <footer>© <span id="year"></span> <span id="biz-foot">Libertador Contenidos</span>. Todos los derechos reservados.</footer>
+
+  <script>
+    const fmt = (n,c) => new Intl.NumberFormat("es-AR",{style:"currency",currency:c}).format(n);
+    const el = (s)=>document.querySelector(s);
+    const GET = async (t)=> {
+      try {
+        const r = await fetch(`/api/read?type=${t}`, {cache:'no-store'});
+        if(!r.ok) throw 0;
+        return await r.json();
+      } catch(e) {
+        // Fallback to local files
+        const path = t === 'config' ? 'config.json' : 'catalog.json';
+        const r2 = await fetch(path, {cache:'no-store'});
+        if(!r2.ok) return t==='config'?{}:[];
+        return await r2.json();
+      }
+    };
+
+    (async () => {
+      const CONFIG = await GET('config');
+      const CATALOG = await GET('catalog');
+
+      el("#biz-name").textContent = CONFIG.name || "Libertador Contenidos";
+      el("#biz-foot").textContent = CONFIG.name || "Libertador Contenidos";
+      el("#logo").src = CONFIG.logo || "assets/logo.jpg";
+      document.title = (CONFIG.name || "Libertador Contenidos") + " – Catálogo";
+      const phone = (CONFIG.whatsapp||"").replace(/\D/g,"");
+      el("#wa-top").href = phone ? `https://wa.me/${phone}?text=${encodeURIComponent("Hola! Quiero comprar.")}` : "#";
+
+      const categories = ["Todas", ...Array.from(new Set(CATALOG.map(p=>p.category)))];
+      const catSel = el("#category"); categories.forEach(c=>{ const o=document.createElement("option"); o.value=c; o.textContent=c; catSel.appendChild(o); });
+
+      const grid = el("#grid");
+      function render(){
+        const q = (el("#search").value || "").toLowerCase();
+        const cat = catSel.value || "Todas";
+        grid.innerHTML = "";
+        const list = CATALOG.filter(p => (cat==="Todas" || p.category===cat) && (!q || p.name.toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q) || (p.tag||'').toLowerCase().includes(q)));
+        if(list.length===0){ el("#load-msg").textContent = "No hay servicios para mostrar."; } else { el("#load-msg").textContent=""; }
+        list.forEach(p => {
+          const card = document.createElement("article");
+          card.className = "card";
+          const vOpts = (p.variants||[]).map((v,i)=>`<option value="${i}">${v.name} — ${fmt(v.price, CONFIG.currency||'ARS')}</option>`).join("");
+          card.innerHTML = `
+            <div class="media"><img src="${p.image}" alt="${p.name}"></div>
+            <div class="pad">
+              <div class="title">
+                <h3 style="margin:0;font-size:18px">${p.name}</h3>
+                ${p.tag ? `<span class="tag">${p.tag}</span>` : ""}
+              </div>
+              <p class="muted" style="font-size:13px;min-height:34px;margin:6px 0 10px 0">${p.description||""}</p>
+              <div class="row" style="gap:8px">
+                <select id="v-${p.id}" style="flex:1">${vOpts}</select>
+                <a class="btn" target="_blank" rel="noopener" id="btn-${p.id}">Comprar</a>
+              </div>
+            </div>`;
+          grid.appendChild(card);
+          const vSel = card.querySelector(`#v-${p.id}`);
+          const btn = card.querySelector(`#btn-${p.id}`);
+          const upd = () => {
+            const v = (p.variants||[])[parseInt(vSel.value||0,10)] || {name:"", price:0};
+            const phone = (CONFIG.whatsapp||"").replace(/\D/g,"");
+            const msg = `Hola! 👋 Estoy interesado/a en ${CONFIG.name}.\n\nProducto: ${p.name} (${v.name}).\nPrecio: ${fmt(v.price, CONFIG.currency||'ARS')}.\n\n¿Hay disponibilidad?`;
+            btn.href = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : "#";
+          };
+          vSel.addEventListener("change", upd);
+          upd();
+        });
+      }
+      el("#search").addEventListener("input", render);
+      catSel.addEventListener("change", render);
+      render();
+
+      el("#year").textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
