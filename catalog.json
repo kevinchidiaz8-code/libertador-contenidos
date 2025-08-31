@@ -1,0 +1,182 @@
+[
+  {
+    "id": "prime",
+    "name": "Prime Video",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/1/11/Amazon_Prime_Video_logo.svg",
+    "description": "Suscripción de Amazon Prime Video.",
+    "tag": "Popular",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 1200
+      },
+      {
+        "name": "Cuenta completa",
+        "price": 2900
+      }
+    ]
+  },
+  {
+    "id": "netflix",
+    "name": "Netflix Premium",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg",
+    "description": "Plan Premium 4K.",
+    "tag": "Top",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 3300
+      },
+      {
+        "name": "Cuenta completa",
+        "price": 12000
+      }
+    ]
+  },
+  {
+    "id": "disney",
+    "name": "Disney+ Premium",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Disney%2B_logo.svg",
+    "description": "Disney, Pixar, Marvel, Star Wars y NatGeo.",
+    "tag": "Familia",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 1800
+      },
+      {
+        "name": "Cuenta completa",
+        "price": 8200
+      }
+    ]
+  },
+  {
+    "id": "max",
+    "name": "Max (HBO)",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Max_logo.svg",
+    "description": "Series y películas de HBO y Warner.",
+    "tag": "Estrenos",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 1000
+      }
+    ]
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube Premium",
+    "category": "Música & Video",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_social_white_squircle_%282017%29.svg",
+    "description": "Sin anuncios + YouTube Music.",
+    "tag": "Sin anuncios",
+    "variants": [
+      {
+        "name": "Individual",
+        "price": 2200
+      }
+    ]
+  },
+  {
+    "id": "paramount",
+    "name": "Paramount+",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/2/20/Paramount%2B_logo.svg",
+    "description": "Películas y series de Paramount.",
+    "tag": "Económico",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 1000
+      }
+    ]
+  },
+  {
+    "id": "canva",
+    "name": "Canva Pro",
+    "category": "Software & Diseño",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Canva_Logo.png",
+    "description": "Suite de diseño gráfico profesional.",
+    "tag": "Creativo",
+    "variants": [
+      {
+        "name": "Individual",
+        "price": 1200
+      }
+    ]
+  },
+  {
+    "id": "appletv",
+    "name": "Apple TV+",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Apple_TV_Plus_Logo.svg",
+    "description": "Series y películas originales de Apple.",
+    "tag": "Originals",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 1400
+      }
+    ]
+  },
+  {
+    "id": "crunchyroll",
+    "name": "Crunchyroll MegaFan",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Crunchyroll_Logo.svg",
+    "description": "Anime sin límites con MegaFan.",
+    "tag": "Anime",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 1000
+      }
+    ]
+  },
+  {
+    "id": "viki",
+    "name": "Viki Rakuten",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Viki_Rakuten_logo.png",
+    "description": "Dramas y entretenimiento de Asia.",
+    "tag": "K-Drama",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 1200
+      }
+    ]
+  },
+  {
+    "id": "vix",
+    "name": "ViX Premium",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Vix_logo.svg",
+    "description": "Contenido en español de TelevisaUnivision.",
+    "tag": "Económico",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 800
+      }
+    ]
+  },
+  {
+    "id": "plex",
+    "name": "Plex",
+    "category": "Streaming",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/1/18/Plex_logo_2022.svg",
+    "description": "Centro multimedia y contenido on-demand.",
+    "tag": "Media",
+    "variants": [
+      {
+        "name": "1 Perfil",
+        "price": 1200
+      }
+    ]
+  }
+]
